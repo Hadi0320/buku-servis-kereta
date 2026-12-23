@@ -36,6 +36,13 @@ body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}h1{font-weight:800;let
 .total{font-size:2.2rem;font-weight:800;color:#e8c98a;line-height:1.2}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0}
 .tiles div{background:rgba(255,255,255,.09);border-radius:12px;padding:.6rem;font-size:.75rem}.tiles b{display:block;font-size:1.3rem}
 .bars{display:flex;align-items:flex-end;gap:.5rem;height:8rem;margin-top:.5rem}.bars div{flex:1;text-align:center;font-size:.7rem;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.bars i{display:block;background:#d8b46a;border-radius:6px 6px 0 0;min-height:3px;flex:none}
+#app{padding-bottom:7rem}
+nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);max-width:34rem;margin:auto;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -6px 20px rgba(0,0,0,.15);padding:.4rem .4rem calc(.4rem + env(safe-area-inset-bottom,0px))}
+nav button{position:relative;background:none;border:0;color:var(--mut);border-radius:14px;padding:.4rem 0;font-size:.75rem}
+nav button[aria-current]{background:var(--acc);color:var(--on)}
+nav svg{display:block;margin:auto;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#badge{position:absolute;top:0;right:18%;background:var(--bad);color:#fff;border-radius:99px;min-width:1.3rem;font-size:.7rem}
+details>summary+form{margin-top:1rem}
 </style>
 </head>
 <body>
@@ -52,9 +59,14 @@ body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}h1{font-weight:800;let
 <main id="app" hidden>
 <h1>Rekod Servis Kereta</h1>
 <button id="out" class="sec">Log keluar</button>
+<section data-tab="utama">
 <section id="dash" aria-label="Papan pemuka"></section>
+</section>
+<section data-tab="ingat" hidden>
 <h2>Peringatan</h2>
 <div id="due"></div>
+</section>
+<section data-tab="kereta" hidden>
 <h2>Kereta saya</h2>
 <div id="cars"></div>
 <details id="pd" class="box"><summary>Tambah atau kemas kini kereta</summary>
@@ -69,8 +81,11 @@ body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}h1{font-weight:800;let
 <button>Simpan kereta</button>
 <p id="pm" class="mut" role="status"></p>
 </form></details>
-<h2>Tambah rekod</h2>
-<form id="f" class="box">
+</section>
+<section data-tab="servis" hidden>
+<h2>Servis kereta</h2>
+<details class="box"><summary>+ Tambah rekod servis</summary>
+<form id="f">
 <label>No. plat / kereta<input name="car" required list="plates" placeholder="cth. ABC 1234"><datalist id="plates"></datalist></label>
 <label>Tarikh servis<input name="date" type="date" required></label>
 <label>Odometer (km)<input name="km" type="number" min="0" inputmode="numeric"></label>
@@ -81,10 +96,12 @@ body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}h1{font-weight:800;let
 <label>Gambar resit<input name="file" type="file" accept="image/*"></label>
 <button>Simpan rekod</button>
 <p id="msg" class="mut" role="status"></p>
-</form>
+</form></details>
 <h2>Sejarah servis</h2>
 <div id="list"></div>
 <p class="mut">Data disimpan dalam Google Sheets dan gambar dalam Google Drive anda.</p>
+</section>
+<nav aria-label="Menu"><button type="button" data-go="utama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg>Utama</button><button type="button" data-go="kereta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l2-5h10l2 5M3 11h18v6H3zM6 17v3M18 17v3M7 14h1M16 14h1"/></svg>Kereta</button><button type="button" data-go="servis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6a4.5 4.5 0 0 0-5.8 5.7L3 17.4 6.6 21l5.7-5.7A4.5 4.5 0 0 0 18 9.5l-3 3-3.5-3.500 3-3z"/></svg>Servis</button><button type="button" data-go="ingat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2"/></svg>Peringatan<span id="badge" hidden></span></button></nav>
 </main>
 <div id="view" hidden><button id="close">Tutup</button><p><img id="pic" alt="Resit servis"></p></div>
 <script>
@@ -164,6 +181,11 @@ f.onsubmit=async e=>{e.preventDefault();const m=$('#msg'),btn=f.querySelector('b
  btn.disabled=true;m.textContent='Menyimpan…';
  try{d.img=file&&file.size?await shrink(file):'';recs.push(await api('saveRecord',token,d));f.reset();f.date.value=iso(new Date());m.textContent='Rekod disimpan.';render()}
  catch(e){m.textContent=e.message||'Gagal menyimpan.'}btn.disabled=false};
+function tab(k){for(const x of document.querySelectorAll('[data-tab]'))x.hidden=x.dataset.tab!==k;
+ for(const b of document.querySelectorAll('[data-go]'))b.dataset.go===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0)}
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>tab(b.dataset.go);
+new MutationObserver(()=>{const n=document.querySelectorAll('#due .late,#due .soon').length;$('#badge').textContent=n;$('#badge').hidden=!n}).observe($('#due'),{childList:true});
+tab('utama');
 $('#close').onclick=()=>$('#view').hidden=true;
 pf.onsubmit=async e=>{e.preventDefault();const m=$('#pm'),btn=pf.querySelector('button'),d=Object.fromEntries(new FormData(pf)),file=d.file;delete d.file;
  d.key=norm(d.car);btn.disabled=true;m.textContent='Menyimpan…';
@@ -172,7 +194,7 @@ pf.onsubmit=async e=>{e.preventDefault();const m=$('#pm'),btn=pf.querySelector('
 lf.onsubmit=async e=>{e.preventDefault();const m=$('#lm'),btn=lf.querySelector('button');btn.disabled=true;m.textContent='Sedang masuk…';
  try{const r=await api('login',lf.elements.id.value.trim(),lf.elements.pw.value);({token,recs,cars}=r);lf.reset();m.textContent='';render();$('#gate').hidden=true;$('#app').hidden=false}
  catch(e){m.textContent=e.message||'Tidak dapat log masuk.'}btn.disabled=false};
-$('#out').onclick=()=>{api('logout',token);token='';recs=[];cars=[];$('#app').hidden=true;$('#gate').hidden=false;$('#view').hidden=true;f.reset();pf.reset();f.date.value=iso(new Date());$('#lt').textContent='Log masuk untuk teruskan.'};
+$('#out').onclick=()=>{tab('utama');api('logout',token);token='';recs=[];cars=[];$('#app').hidden=true;$('#gate').hidden=false;$('#view').hidden=true;f.reset();pf.reset();f.date.value=iso(new Date());$('#lt').textContent='Log masuk untuk teruskan.'};
 f.date.value=iso(new Date());
 api('status').then(has=>$('#lt').textContent=has?'Log masuk untuk teruskan.':'Kali pertama: cipta ID dan kata laluan (sekurang-kurangnya 8 aksara).').catch(e=>$('#lt').textContent=e.message);
 </script>
