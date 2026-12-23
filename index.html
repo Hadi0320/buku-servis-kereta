@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Rekod Servis Kereta</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d3557">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Aplikasi rekod servis kereta dalam Bahasa Melayu. Log masuk, lihat papan pemuka perbelanjaan bertema biru gelap dan emas, simpan profil kereta, rekod servis dan gambar resit, serta lihat peringatan servis, cukai jalan dan insurans.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#e9eef0;--card:#fff;--ink:#14272e;--mut:#526970;--line:#c5d1d5;--acc:#006d77;--on:#fff;--warn:#f2b705;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1c21;--card:#182a31;--ink:#e6f0f2;--mut:#9db3ba;--line:#30474f;--acc:#5cc8d0;--on:#06252a;--bad:#ff8a80}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1c21;--card:#182a31;--ink:#e6f0f2;--mut:#9db3ba;--line:#30474f;--acc:#5cc8d0;--on:#06252a;--bad:#ff8a80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1rem}
+h1{font-size:1.5rem;margin:.25rem 0 1rem}h2{font-size:1.1rem;margin:1.5rem 0 .5rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem;margin-bottom:.75rem}
+.due{border-left:8px solid var(--acc)}.soon{border-left-color:var(--warn)}.late{border-left-color:var(--bad)}
+.big{font-size:1.6rem;font-weight:700}.mut{color:var(--mut);font-size:.9rem}
+label{display:block;margin-bottom:.6rem;font-size:.9rem}
+input,select,textarea{display:block;width:100%;margin-top:.2rem;padding:.6rem;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px}
+button,.btn{font:inherit;padding:.55rem .9rem;border-radius:6px;border:1px solid var(--acc);background:var(--acc);color:var(--on);cursor:pointer;text-decoration:none;display:inline-block}
+.sec{background:transparent;color:var(--acc)}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+#view{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:1rem;text-align:center}
+#view img{max-width:100%}.foto{width:100%;max-height:12rem;object-fit:cover;border-radius:8px}summary{cursor:pointer;font-weight:700}[hidden]{display:none!important}
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap');
+:root{--bg:#eef1f5;--ink:#101a2e;--mut:#56617a;--line:#d5dbe6;--acc:#1d3557}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1120;--card:#131d33;--ink:#eef1f8;--mut:#9ca8c2;--line:#27344f;--acc:#d8b46a;--on:#101a2e}}
+:root[data-theme=dark]{--bg:#0a1120;--card:#131d33;--ink:#eef1f8;--mut:#9ca8c2;--line:#27344f;--acc:#d8b46a;--on:#101a2e}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}h1{font-weight:800;letter-spacing:-.02em}h2{margin-top:2rem}
+.box{border-radius:16px;box-shadow:0 6px 20px rgba(16,26,46,.07)}button,.btn{border-radius:999px;font-weight:600}input,select,textarea{border-radius:10px}
+#out{float:right;font-size:.85rem}#dash{clear:both;background:linear-gradient(150deg,#1d3557,#0b1426);color:#fff;border:1px solid #d8b46a;border-radius:22px;padding:1.25rem;margin-top:1rem}
+.total{font-size:2.2rem;font-weight:800;color:#e8c98a;line-height:1.2}.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0}
+.tiles div{background:rgba(255,255,255,.09);border-radius:12px;padding:.6rem;font-size:.75rem}.tiles b{display:block;font-size:1.3rem}
+.bars{display:flex;align-items:flex-end;gap:.5rem;height:8rem;margin-top:.5rem}.bars div{flex:1;text-align:center;font-size:.7rem;display:flex;flex-direction:column;justify-content:flex-end;height:100%}.bars i{display:block;background:#d8b46a;border-radius:6px 6px 0 0;min-height:3px;flex:none}
+</style>
+</head>
+<body>
+<main id="gate">
+<h1>Rekod Servis Kereta</h1>
+<form id="lf" class="box">
+<p id="lt" class="mut">Memuatkan…</p>
+<label>ID pengguna<input name="id" required autocomplete="username"></label>
+<label>Kata laluan<input name="pw" type="password" required minlength="8" autocomplete="current-password"></label>
+<button>Masuk</button>
+<p id="lm" class="mut" role="status"></p>
+</form>
+</main>
+<main id="app" hidden>
+<h1>Rekod Servis Kereta</h1>
+<button id="out" class="sec">Log keluar</button>
+<section id="dash" aria-label="Papan pemuka"></section>
+<h2>Peringatan</h2>
+<div id="due"></div>
+<h2>Kereta saya</h2>
+<div id="cars"></div>
+<details id="pd" class="box"><summary>Tambah atau kemas kini kereta</summary>
+<form id="pf">
+<label>No. plat<input name="car" required></label>
+<label>Jenama<input name="make" required placeholder="cth. Perodua"></label>
+<label>Model<input name="model" required placeholder="cth. Myvi"></label>
+<label>Tarikh pendaftaran<input name="reg" type="date"></label>
+<label>Tamat cukai jalan<input name="tax" type="date"></label>
+<label>Tamat insurans<input name="ins" type="date"></label>
+<label>Gambar kereta<input name="file" type="file" accept="image/*"></label>
+<button>Simpan kereta</button>
+<p id="pm" class="mut" role="status"></p>
+</form></details>
+<h2>Tambah rekod</h2>
+<form id="f" class="box">
+<label>No. plat / kereta<input name="car" required list="plates" placeholder="cth. ABC 1234"><datalist id="plates"></datalist></label>
+<label>Tarikh servis<input name="date" type="date" required></label>
+<label>Odometer (km)<input name="km" type="number" min="0" inputmode="numeric"></label>
+<label>Kerja servis<textarea name="job" rows="2" placeholder="cth. tukar minyak enjin, penapis"></textarea></label>
+<label>Kos (RM)<input name="cost" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label>Servis seterusnya selepas<select name="gap"><option value="3">3 bulan</option><option value="4">4 bulan</option><option value="6" selected>6 bulan</option><option value="12">12 bulan</option></select></label>
+<label>Atau pada odometer (km)<input name="nextkm" type="number" min="0" inputmode="numeric"></label>
+<label>Gambar resit<input name="file" type="file" accept="image/*"></label>
+<button>Simpan rekod</button>
+<p id="msg" class="mut" role="status"></p>
+</form>
+<h2>Sejarah servis</h2>
+<div id="list"></div>
+<p class="mut">Data disimpan dalam Google Sheets dan gambar dalam Google Drive anda.</p>
+</main>
+<div id="view" hidden><button id="close">Tutup</button><p><img id="pic" alt="Resit servis"></p></div>
+<script>
+const $=s=>document.querySelector(s),f=$('#f');
+let db,recs=[],cars=[],user;
+const pf=$('#pf'),lf=$('#lf'),norm=v=>v.replace(/\s/g,'').toUpperCase();
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt)e.textContent=txt;if(c)e.className=c;return e};
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const show=s=>new Date(s+'T00:00').toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'});
+function addMonths(s,n){const d=new Date(s+'T00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)}
+let token='';
+const API_URL='TAMPAL_URL_WEB_APP_DI_SINI';
+async function api(fn,...args){let r;
+ try{r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args})})).json()}catch(e){throw new Error('Tidak dapat hubungi pelayan. Semak internet dan URL web app.')}
+ if(!r.ok)throw new Error(r.error);return r.data}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+function shrink(file){return new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};i.onerror=no;i.src=u})}
+function remind(plate,what,date,note){
+ const days=Math.round((new Date(date+'T00:00')-new Date(iso(new Date())+'T00:00'))/864e5);
+ const b=el('div','','box due'+(days<0?' late':days<=(what==='Servis'?14:30)?' soon':''));
+ const end=new Date(date+'T12:00');end.setDate(end.getDate()+1);
+ const g=new URLSearchParams({action:'TEMPLATE',text:what+' '+plate,dates:date.replace(/-/g,'')+'/'+iso(end).replace(/-/g,'')});
+ const a=el('a','Tambah ke Google Calendar','btn sec');a.href='https://calendar.google.com/calendar/render?'+g;a.target='_blank';a.rel='noopener';
+ const row=el('div','','row');row.append(a);
+ b.append(el('div',what+', '+plate,'mut'),el('div',days<0?'Lewat '+-days+' hari':days===0?'Hari ini':days+' hari lagi','big'),el('div',show(date)+(note||'')),row);
+ $('#due').append(b)}
+function renderDash(){
+ const d=$('#dash'),now=new Date(),year=String(now.getFullYear());d.textContent='';
+ const sum=p=>recs.filter(r=>r.date.startsWith(p)).reduce((t,r)=>t+(+r.cost||0),0),rm=v=>'RM '+v.toLocaleString('ms-MY',{maximumFractionDigits:2});
+ const tiles=el('div','','tiles');
+ for(const [n,t] of [[cars.length,'Kereta'],[recs.length,'Rekod servis'],[document.querySelectorAll('#due .late,#due .soon').length,'Perlu tindakan']]){const x=el('div');x.append(el('b',String(n)),el('span',t));tiles.append(x)}
+ const months=[5,4,3,2,1,0].map(i=>{const m=new Date(now.getFullYear(),now.getMonth()-i,1);return{v:sum(iso(m).slice(0,7)),t:m.toLocaleDateString('ms-MY',{month:'short'})}});
+ const max=Math.max(1,...months.map(m=>m.v)),bars=el('div','','bars');
+ for(const m of months){const c=el('div'),i=el('i');i.style.height=m.v/max*70+'%';c.append(el('span',m.v?String(Math.round(m.v)):''),i,el('span',m.t));bars.append(c)}
+ d.append(el('div','Perbelanjaan servis '+year),el('div',rm(sum(year)),'total'),tiles,el('div','Kos 6 bulan terakhir (RM)'),bars)}
+function confirmDel(run){const x=el('button','Padam','sec');x.type='button';
+ x.onclick=async()=>{if(x.textContent==='Padam'){x.textContent='Tekan sekali lagi untuk padam';return}try{await run();render()}catch(e){x.textContent='Gagal dipadam'}};return x}
+function renderCars(){
+ const box=$('#cars'),dl=$('#plates');box.textContent=dl.textContent='';
+ for(const c of cars){
+  const d=el('div','','box'),row=el('div','','row'),o=el('option');o.value=c.car;dl.append(o);
+  if(c.photo){const i=el('img','','foto');i.src=c.photo;i.alt='Gambar '+c.car;d.append(i)}
+  d.append(el('strong',c.make+' '+c.model),el('div',c.car));
+  for(const [k,t] of [['reg','Didaftarkan'],['tax','Cukai jalan tamat'],['ins','Insurans tamat']])if(c[k])d.append(el('div',t+': '+show(c[k]),'mut'));
+  const e=el('button','Kemas kini','sec');
+  e.onclick=()=>{for(const k of ['car','make','model','reg','tax','ins'])pf.elements[k].value=c[k]||'';pf.elements.file.value='';$('#pd').open=true;$('#pd').scrollIntoView()};
+  row.append(e,confirmDel(async()=>{await api('deleteCar',token,c.key);cars=cars.filter(y=>y!==c)}));d.append(row);box.append(d);
+  if(c.tax)remind(c.car,'Cukai jalan',c.tax);
+  if(c.ins)remind(c.car,'Insurans',c.ins)}
+ if(!cars.length)box.append(el('p','Belum ada profil kereta.','mut'))}
+function render(){
+ recs.sort((a,b)=>b.date.localeCompare(a.date));
+ const due=$('#due'),list=$('#list'),seen=new Set();due.textContent=list.textContent='';
+ renderCars();
+ for(const r of recs){
+  const key=norm(r.car);
+  if(!seen.has(key)){seen.add(key);remind(r.car,'Servis',addMonths(r.date,+r.gap),r.nextkm?' atau pada '+r.nextkm+' km':'')}}
+ for(const r of recs){
+  const key=r.car.replace(/\s/g,'').toUpperCase(),next=addMonths(r.date,+r.gap);
+  if(!seen.has(key)){seen.add(key);
+   const days=Math.round((new Date(next+'T00:00')-new Date(iso(new Date())+'T00:00'))/864e5);
+   const b=el('div','','box due'+(days<0?' late':days<=14?' soon':''));
+   const g=new URLSearchParams({action:'TEMPLATE',text:'Servis kereta '+r.car,dates:next.replace(/-/g,'')+'/'+iso(new Date(new Date(next+'T12:00').getTime()+864e5)).replace(/-/g,'')});
+   const a=el('a','Tambah ke Google Calendar','btn sec');a.href='https://calendar.google.com/calendar/render?'+g;a.target='_blank';a.rel='noopener';
+   const row=el('div','','row');row.append(a);
+   b.append(el('div',r.car,'mut'),el('div',days<0?'Lewat '+-days+' hari':days===0?'Servis hari ini':days+' hari lagi','big'),el('div','Servis seterusnya: '+show(next)+(r.nextkm?' atau pada '+r.nextkm+' km':'')),row);
+   due.append(b)}
+  const c=el('div','','box'),row=el('div','','row');
+  c.append(el('strong',r.car+', '+show(r.date)),el('div',r.job||'Servis'),el('div',[r.km&&r.km+' km',r.cost&&'RM '+(+r.cost).toFixed(2)].filter(Boolean).join(', '),'mut'));
+  if(r.img){const v=el('button','Lihat resit','sec');v.onclick=async()=>{v.textContent='Memuatkan…';try{$('#pic').src=await api('getImage',token,r.img);$('#view').hidden=false;v.textContent='Lihat resit'}catch(e){v.textContent=e.message}};row.append(v)}
+  row.append(confirmDel(async()=>{await api('deleteRecord',token,r.id);recs=recs.filter(y=>y!==r)}));c.append(row);list.append(c)}
+ renderDash();
+ if(!due.children.length)due.append(el('div','Tambah kereta atau rekod servis untuk melihat peringatan.','box'));
+ if(!recs.length){list.append(el('p','Belum ada rekod.','mut'))}
+}
+f.onsubmit=async e=>{e.preventDefault();const m=$('#msg'),btn=f.querySelector('button'),d=Object.fromEntries(new FormData(f)),file=d.file;delete d.file;
+ btn.disabled=true;m.textContent='Menyimpan…';
+ try{d.img=file&&file.size?await shrink(file):'';recs.push(await api('saveRecord',token,d));f.reset();f.date.value=iso(new Date());m.textContent='Rekod disimpan.';render()}
+ catch(e){m.textContent=e.message||'Gagal menyimpan.'}btn.disabled=false};
+$('#close').onclick=()=>$('#view').hidden=true;
+pf.onsubmit=async e=>{e.preventDefault();const m=$('#pm'),btn=pf.querySelector('button'),d=Object.fromEntries(new FormData(pf)),file=d.file;delete d.file;
+ d.key=norm(d.car);btn.disabled=true;m.textContent='Menyimpan…';
+ try{d.img=file&&file.size?await shrink(file):'';const c=await api('saveCar',token,d);cars=cars.filter(x=>x.key!==c.key).concat(c);pf.reset();m.textContent='Kereta disimpan.';render()}
+ catch(e){m.textContent=e.message||'Gagal menyimpan.'}btn.disabled=false};
+lf.onsubmit=async e=>{e.preventDefault();const m=$('#lm'),btn=lf.querySelector('button');btn.disabled=true;m.textContent='Sedang masuk…';
+ try{const r=await api('login',lf.elements.id.value.trim(),lf.elements.pw.value);({token,recs,cars}=r);lf.reset();m.textContent='';render();$('#gate').hidden=true;$('#app').hidden=false}
+ catch(e){m.textContent=e.message||'Tidak dapat log masuk.'}btn.disabled=false};
+$('#out').onclick=()=>{api('logout',token);token='';recs=[];cars=[];$('#app').hidden=true;$('#gate').hidden=false;$('#view').hidden=true;f.reset();pf.reset();f.date.value=iso(new Date());$('#lt').textContent='Log masuk untuk teruskan.'};
+f.date.value=iso(new Date());
+api('status').then(has=>$('#lt').textContent=has?'Log masuk untuk teruskan.':'Kali pertama: cipta ID dan kata laluan (sekurang-kurangnya 8 aksara).').catch(e=>$('#lt').textContent=e.message);
+</script>
+</body>
+</html>
