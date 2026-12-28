@@ -68,6 +68,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 .hero .mobil{border-radius:18px;overflow:hidden}.hero header{z-index:1}
 #splash .mobil{max-width:34rem;animation:pandu 2.8s cubic-bezier(.2,.7,.2,1) both}
 @media(prefers-reduced-motion:reduce){.mobil s{animation:none}}
+.lipat{margin:1rem 0}.lipat>summary{font-size:1.1rem}
 </style>
 </head>
 <body>
@@ -93,8 +94,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 <section id="dash" aria-label="Papan pemuka"></section>
 </section>
 <section data-tab="ingat" hidden>
-<h2>Peringatan</h2>
-<div id="due"></div>
+<details class="lipat"><summary class="box">Peringatan</summary><div id="due"></div></details>
 </section>
 <section data-tab="kereta" hidden>
 <h2>Profil pemilik</h2>
@@ -107,8 +107,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 <button>Simpan profil</button>
 <p id="om" class="mut" role="status"></p>
 </form></details>
-<h2>Kereta saya</h2>
-<div id="cars"></div>
+<details class="lipat"><summary class="box">Kereta saya</summary><div id="cars"></div></details>
 <details id="pd" class="box"><summary>Tambah atau kemas kini kereta</summary>
 <form id="pf">
 <label>No. plat<input name="car" required></label>
@@ -137,8 +136,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 <button>Simpan rekod</button> <button type="button" id="batal" class="sec" hidden>Batal</button>
 <p id="msg" class="mut" role="status"></p>
 </form></details>
-<h2>Sejarah servis</h2>
-<div id="list"></div>
+<details class="lipat"><summary class="box">Sejarah servis</summary><div id="list"></div></details>
 <p class="mut">Data disimpan dalam Google Sheets dan gambar dalam Google Drive anda.</p>
 </section>
 <nav aria-label="Menu"><button type="button" data-go="utama" aria-label="Utama" title="Utama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6"/></svg></button><button type="button" data-go="kereta" aria-label="Kereta" title="Kereta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l2-5h10l2 5M3 11h18v6H3zM6 17v3M18 17v3M7 14h1M16 14h1"/></svg></button><button type="button" data-go="servis" aria-label="Servis" title="Servis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6a4.5 4.5 0 0 0-5.8 5.7L3 17.4 6.6 21l5.7-5.7A4.5 4.5 0 0 0 18 9.5l-3 3-3.5-3.500 3-3z"/></svg></button><button type="button" data-go="ingat" aria-label="Peringatan" title="Peringatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M8 14h2M14 14h2M8 17h2"/></svg><span id="badge" hidden></span></button></nav>
