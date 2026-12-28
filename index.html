@@ -51,23 +51,29 @@ header{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 .banner{display:block;width:100%;border-radius:18px;margin-bottom:.75rem}
 #splash{position:fixed;inset:0;z-index:9;overflow:hidden;background:#0b1426;color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .6s}
 #splash.tutup{opacity:0;pointer-events:none}
-#splash img{width:min(100%,34rem);animation:pandu 2.8s cubic-bezier(.2,.7,.2,1) both;-webkit-mask-image:radial-gradient(closest-side,#000 75%,transparent);mask-image:radial-gradient(closest-side,#000 75%,transparent)}
 #splash i{width:100%;height:4px;background:repeating-linear-gradient(90deg,#d8b46a 0 40px,transparent 40px 80px);animation:jalan .45s linear infinite}
 #splash b{margin-top:1.5rem;font-size:1.5rem;animation:naik 1s 1.2s both}
-@keyframes pandu{from{transform:translateX(-110%) scale(.7)}70%{transform:translateX(3%) scale(1.03)}to{transform:none}}
-@keyframes jalan{to{background-position:-80px 0}}
+@keyframes pandu{from{transform:translateX(110%) scale(.7)}70%{transform:translateX(-3%) scale(1.03)}to{transform:none}}
+@keyframes jalan{to{background-position:80px 0}}
 @keyframes naik{from{opacity:0;transform:translateY(20px)}}
 @media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
 .hero{position:relative;margin-bottom:1rem}.hero .banner{margin:0}
 .hero header{position:absolute;top:0;left:0;right:0;padding:.75rem 1rem 2rem;border-radius:18px 18px 0 0;background:linear-gradient(rgba(11,20,38,.85),transparent)}
 .hero h1{color:#fff;margin:0;font-size:1.35rem;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .hero #out{color:#fff;border-color:#fff;background:rgba(11,20,38,.5)}
+.mobil{position:relative;width:100%}.mobil img{display:block;width:100%}.mobil s{position:absolute;aspect-ratio:1;border-radius:50%;background:url(saga.jpg) no-repeat;animation:pusing .7s linear infinite;width:7.129%;background-size:1402.78% auto}
+.mobil s:nth-of-type(1){left:24.653%;top:58.506%;background-position:26.546% 70.110%}
+.mobil s:nth-of-type(2){left:67.822%;top:57.356%;background-position:73.028% 68.733%}
+@keyframes pusing{to{transform:rotate(-360deg)}}
+.hero .mobil{border-radius:18px;overflow:hidden}.hero header{z-index:1}
+#splash .mobil{max-width:34rem;animation:pandu 2.8s cubic-bezier(.2,.7,.2,1) both}
+@media(prefers-reduced-motion:reduce){.mobil s{animation:none}}
 </style>
 </head>
 <body>
-<div id="splash"><img src="saga.jpg" alt="Proton Saga"><i></i><b>Rekod Servis Kereta</b></div>
+<div id="splash"><div class="mobil"><img src="saga.jpg" alt="Proton Saga"><s></s><s></s></div><i></i><b>Rekod Servis Kereta</b></div>
 <main id="gate">
-<div class="hero"><img class="banner" src="saga.jpg" alt="Proton Saga">
+<div class="hero"><div class="mobil"><img src="saga.jpg" alt="Proton Saga"><s></s><s></s></div>
 <header><h1>Rekod Servis Kereta</h1></header></div>
 <form id="lf" class="box">
 <p id="lt" class="mut">Memuatkan…</p>
@@ -78,7 +84,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 </form>
 </main>
 <main id="app" hidden>
-<div class="hero"><img class="banner" src="saga.jpg" alt="Proton Saga">
+<div class="hero"><div class="mobil"><img src="saga.jpg" alt="Proton Saga"><s></s><s></s></div>
 <header><h1>Rekod Servis Kereta</h1><button type="button" id="out" class="sec ikon" aria-label="Log keluar" title="Log keluar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg></button></header></div>
 <section data-tab="utama">
 <div id="owner" class="box"></div>
