@@ -80,7 +80,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
 <p id="lt" class="mut">Memuatkan…</p>
 <label>ID pengguna<input name="id" required autocomplete="username"></label>
 <label>Kata laluan<input name="pw" type="password" required minlength="8" autocomplete="current-password"></label>
-<label><input name="ingat" type="checkbox" style="display:inline;width:auto;margin-right:.5rem">Ingat saya (30 hari)</label>
 <button>Masuk</button>
 <p id="lm" class="mut" role="status"></p>
 </form>
@@ -154,7 +153,7 @@ const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const show=s=>new Date(s+'T00:00').toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'});
 function addMonths(s,n){const d=new Date(s+'T00:00'),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return iso(d)}
 let token='';
-const API_URL='https://script.google.com/macros/s/AKfycbxTDXi2g_sBFMloxLQ88NObNkVlzTPl45LLE7N_esZuaIWRTMVtf1XNpsZuwkJTsbTM/exec';
+const API_URL='https://script.google.com/macros/s/AKfycbx2QiWTBN8NfxKKITbBef3ubAs5afrrrowERtsOav6pMv6GNeQL3qqaHbS75EiBzj8R/exec';
 async function api(fn,...args){let r;
  try{r=await(await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args})})).json()}catch(e){throw new Error('Tidak dapat hubungi pelayan. Semak internet dan URL web app.')}
  if(!r.ok)throw new Error(r.error);return r.data}
@@ -242,8 +241,7 @@ of.onsubmit=async e=>{e.preventDefault();const m=$('#om'),btn=of.querySelector('
  catch(e){m.textContent=e.message||'Gagal menyimpan.'}btn.disabled=false};
 const tutup=()=>{const p=$('#splash');if(!p)return;p.classList.add('tutup');setTimeout(()=>p.remove(),600)};
 $('#splash').onclick=tutup;setTimeout(tutup,3500);
-const kunci=localStorage.getItem('ingat');
-if(kunci){$('#lm').textContent='Sedang masuk…';api('sambung',kunci).then(r=>{if(!token)masuk(r)}).catch(e=>{$('#lm').textContent=e.message;if(e.message==='Sila log masuk semula.')localStorage.removeItem('ingat')})}
+localStorage.removeItem('ingat');
 $('#close').onclick=()=>$('#view').hidden=true;
 pf.onsubmit=async e=>{e.preventDefault();const m=$('#pm'),btn=pf.querySelector('button'),d=Object.fromEntries(new FormData(pf)),file=d.file;delete d.file;
  d.key=norm(d.car);btn.disabled=true;m.textContent='Menyimpan…';
@@ -251,9 +249,9 @@ pf.onsubmit=async e=>{e.preventDefault();const m=$('#pm'),btn=pf.querySelector('
  catch(e){m.textContent=e.message||'Gagal menyimpan.'}btn.disabled=false};
 function masuk(r){({token,recs,cars}=r);lf.reset();$('#lm').textContent='';render();showOwner(null);api('getOwner',token).then(showOwner).catch(e=>$('#owner').textContent=e.message);$('#gate').hidden=true;$('#app').hidden=false}
 lf.onsubmit=async e=>{e.preventDefault();const m=$('#lm'),btn=lf.querySelector('button');btn.disabled=true;m.textContent='Sedang masuk…';
- try{const r=await api('login',lf.elements.id.value.trim(),lf.elements.pw.value);const simpan=lf.elements.ingat.checked;masuk(r);if(simpan)api('ingat',r.token).then(t=>localStorage.setItem('ingat',t)).catch(e=>alert('Ingat saya gagal: '+e.message))}
+ try{const r=await api('login',lf.elements.id.value.trim(),lf.elements.pw.value);masuk(r)}
  catch(e){m.textContent=e.message||'Tidak dapat log masuk.'}btn.disabled=false};
-$('#out').onclick=()=>{const k=localStorage.getItem('ingat');if(k){localStorage.removeItem('ingat');api('lupa',k).catch(()=>{})}of.reset();$('#om').textContent='';$('#owner').textContent='';stopEdit();tab('utama');api('logout',token);token='';recs=[];cars=[];$('#app').hidden=true;$('#gate').hidden=false;$('#view').hidden=true;f.reset();pf.reset();f.date.value=iso(new Date());$('#lt').textContent='Log masuk untuk teruskan.'};
+$('#out').onclick=()=>{of.reset();$('#om').textContent='';$('#owner').textContent='';stopEdit();tab('utama');api('logout',token);token='';recs=[];cars=[];$('#app').hidden=true;$('#gate').hidden=false;$('#view').hidden=true;f.reset();pf.reset();f.date.value=iso(new Date());$('#lt').textContent='Log masuk untuk teruskan.'};
 f.date.value=iso(new Date());
 api('status').then(has=>$('#lt').textContent=has?'Log masuk untuk teruskan.':'Kali pertama: cipta ID dan kata laluan (sekurang-kurangnya 8 aksara).').catch(e=>$('#lt').textContent=e.message);
 </script>
